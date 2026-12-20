@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>COIN HUNT</title>
+  <style>
+    :root{font-family:Tahoma,Arial,sans-serif;color:#f7f9fc;background:#101827}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#223653,#101827 65%);padding:18px}
+    .app{max-width:520px;margin:auto}
+    header{text-align:center;margin:8px 0 18px}
+    h1{margin:0;font-size:28px;letter-spacing:1px}
+    .sub{color:#aebbd0;font-size:13px;margin-top:6px}
+    .scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .player{background:#1b293d;border:1px solid #34445c;border-radius:14px;padding:12px;text-align:center}
+    .player strong{display:block;font-size:14px;margin-bottom:7px}
+    .player .score{font-size:25px;font-weight:bold}
+    .p1{color:#ff626b}.p2{color:#55a1ff}
+    .status{background:#1b293d;border:1px solid #34445c;border-radius:12px;padding:12px;text-align:center;margin-bottom:14px;color:#dbe6f5}
+    .grid{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:7px}
+    .cell{border:1px solid #42536b;border-radius:10px;min-width:0;aspect-ratio:1;background:linear-gradient(145deg,#2c405a,#1b2b40);color:#f4f7fb;font-size:clamp(14px,4vw,21px);font-weight:bold;display:grid;place-items:center;padding:2px;cursor:pointer;touch-action:manipulation}
+    .cell:disabled{cursor:default;opacity:1}
+    .cell.open.p1{background:#3b202b;border-color:#ff626b;color:#ff626b}
+    .cell.open.p2{background:#172d49;border-color:#55a1ff;color:#55a1ff}
+    .cell:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .controls{display:flex;gap:9px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+    .controls button{border:0;border-radius:10px;padding:11px 16px;font-weight:bold;background:#dce8f8;color:#142238;cursor:pointer}
+    .note{color:#9eacc0;font-size:12px;text-align:center;line-height:1.8;margin-top:14px}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header><h1>COIN HUNT</h1><div class="sub">شکار جایزه‌ها</div></header>
+  <section class="scores">
+    <div class="player"><strong class="p1">بازیکن اول</strong><div id="score1" class="score p1">۰</div></div>
+    <div class="player"><strong class="p2">بازیکن دوم</strong><div id="score2" class="score p2">۰</div></div>
+  </section>
+  <div id="status" class="status">نوبت بازیکن اول</div>
+  <section id="board" class="grid" aria-label="جدول بازی"></section>
+  <div class="controls">
+    <button id="reset" type="button">شروع دوباره نمونه</button>
+  </div>
+  <p class="note">نسخه نمایشی رابط کاربری؛ امتیازها و انتخاب‌ها فعلاً فقط در همین دستگاه اجرا می‌شوند.</p>
+</main>
+<script>
+(() => {
+  const prizes = [10,15,20,30,50,70,100];
+  const rows = 5, cols = 5, picksPerPlayer = 5;
+  let values = [], owners = [], turn = 1, scores = [0,0], picks = [0,0];
+  const board = document.getElementById('board');
+  const status = document.getElementById('status');
+  const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  function setup(){
+    values = Array.from({length:rows*cols},()=>prizes[Math.floor(Math.random()*prizes.length)]);
+    owners = Array(rows*cols).fill(0); turn=1; scores=[0,0]; picks=[0,0];
+    board.style.setProperty('--cols',cols);
+    draw();
+  }
+  function draw(){
+    board.innerHTML='';
+    values.forEach((value,i)=>{
+      const b=document.createElement('button');
+      b.type='button'; b.className='cell';
+      if(owners[i]){
+        b.classList.add('open',owners[i]===1?'p1':'p2');
+        b.textContent=fa(value); b.disabled=true;
+      }else{
+        b.textContent='؟';
+        b.addEventListener('click',()=>choose(i));
+      }
+      board.appendChild(b);
+    });
+    document.getElementById('score1').textContent=fa(scores[0]);
+    document.getElementById('score2').textContent=fa(scores[1]);
+    if(picks[0]>=picksPerPlayer && picks[1]>=picksPerPlayer){
+      status.textContent=scores[0]===scores[1]?'بازی مساوی شد':(scores[0]>scores[1]?'بازیکن اول برنده شد':'بازیکن دوم برنده شد');
+    }else{
+      status.textContent=`نوبت بازیکن ${turn===1?'اول':'دوم'} · انتخاب ${fa(picks[turn-1]+1)} از ${fa(picksPerPlayer)}`;
+    }
+  }
+  function choose(i){
+    if(owners[i] || picks[turn-1]>=picksPerPlayer) return;
+    owners[i]=turn; scores[turn-1]+=values[i]; picks[turn-1]++;
+    turn = turn===1?2:1;
+    if(picks[turn-1]>=picksPerPlayer && picks[turn===1?1:0]<picksPerPlayer) turn=turn===1?2:1;
+    draw();
+  }
+  document.getElementById('reset').addEventListener('click',setup);
+  setup();
+})();
+</script>
+</body>
+</html>
