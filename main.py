@@ -379,6 +379,27 @@ async def websocket_game(ws: WebSocket, game_id: str):
 def telegram_keyboard(rows):
     return {"inline_keyboard": rows}
 
+def settings_keyboard(settings):
+    return telegram_keyboard([
+        [{"text": "📐 اندازه جدول", "callback_data": "settings:board"},
+         {"text": "🎯 تعداد انتخاب", "callback_data": "settings:choices"}],
+        [{"text": "🪙 جوایز", "callback_data": "settings:prizes"},
+         {"text": "♻️ بازگشت به پیش‌فرض", "callback_data": "settings:reset"}],
+        [{"text": "🎮 ساخت بازی", "callback_data": "newgame"}]
+    ])
+
+
+def settings_text(settings):
+    return (
+        "⚙️ تنظیمات COIN HUNT\n\n"
+        f"📐 اندازه جدول: {settings['rows']}×{settings['cols']}\n"
+        f"🎯 تعداد انتخاب هر بازیکن: {settings['choices']}\n"
+        f"🪙 جوایز: {', '.join(map(str, settings['prizes']))}\n\n"
+        "برای تغییر، یکی از دکمه‌های زیر را انتخاب کن."
+    )
+
+
+
 
 def handle_message(message: dict):
     chat_id = message["chat"]["id"]
@@ -390,7 +411,11 @@ def handle_message(message: dict):
     if text.startswith("/start"):
         tg("sendMessage", {
             "chat_id": chat_id,
-            "text": "به COIN HUNT خوش آمدی!\nبرای ساخت بازی دستور /newgame را بزن.\nتنظیمات: /settings",
+            "text": "به COIN HUNT خوش آمدی!\nاز دکمه‌های زیر استفاده کن.",
+            "reply_markup": telegram_keyboard([
+                [{"text": "⚙️ تنظیمات", "callback_data": "settings:main"}],
+                [{"text": "🎮 ساخت بازی", "callback_data": "newgame"}]
+            ])
         })
         return
 
@@ -398,12 +423,8 @@ def handle_message(message: dict):
         s = user_settings(user_id)
         tg("sendMessage", {
             "chat_id": chat_id,
-            "text": (
-                f"تنظیمات فعلی:\nجدول: {s['rows']}×{s['cols']}\n"
-                f"تعداد انتخاب هر بازیکن: {s['choices']}\n"
-                f"جوایز: {', '.join(map(str, s['prizes']))}\n\n"
-                "برای تغییر:\n/board 6x6\n/choices 5\n/prizes 10,15,20,30,50"
-            )
+            "text": settings_text(s),
+            "reply_markup": settings_keyboard(s)
         })
         return
 
@@ -457,7 +478,7 @@ def handle_message(message: dict):
             ),
             "reply_markup": telegram_keyboard([[
                 {"text": "پیوستن بازیکن دوم", "callback_data": f"join:{g['game_id']}"},
-                {"text": "ورود به بازی", "url": url},
+                {"text": "ورود به بازی", "web_app": {"url": url}},
             ]]),
         })
         return
@@ -474,6 +495,71 @@ def handle_callback(query: dict):
     user_id = int(user.get("id", 0))
     name = user.get("first_name", "بازیکن دوم")
     query_id = query["id"]
+    if data == "settings:main":
+        s = user_settings(user_id)
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": settings_text(s), "reply_markup": settings_keyboard(s)})
+        tg("answerCallbackQuery", {"callback_query_id": query_id})
+        return
+    if data == "settings:board":
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": "📐 اندازه جدول را انتخاب کن:", "reply_markup": telegram_keyboard([
+            [{"text": "3×3", "callback_data": "dim:3:3"}, {"text": "4×4", "callback_data": "dim:4:4"}, {"text": "5×5", "callback_data": "dim:5:5"}],
+            [{"text": "6×6", "callback_data": "dim:6:6"}, {"text": "7×7", "callback_data": "dim:7:7"}, {"text": "8×8", "callback_data": "dim:8:8"}],
+            [{"text": "9×9", "callback_data": "dim:9:9"}, {"text": "10×10", "callback_data": "dim:10:10"}, {"text": "12×12", "callback_data": "dim:12:12"}],
+            [{"text": "⬅️ برگشت", "callback_data": "settings:main"}]
+        ])})
+        tg("answerCallbackQuery", {"callback_query_id": query_id})
+        return
+    if data == "settings:choices":
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": "🎯 تعداد انتخاب هر بازیکن را انتخاب کن:", "reply_markup": telegram_keyboard([
+            [{"text": "1", "callback_data": "choices:1"}, {"text": "3", "callback_data": "choices:3"}, {"text": "5", "callback_data": "choices:5"}],
+            [{"text": "7", "callback_data": "choices:7"}, {"text": "10", "callback_data": "choices:10"}, {"text": "15", "callback_data": "choices:15"}],
+            [{"text": "⬅️ برگشت", "callback_data": "settings:main"}]
+        ])})
+        tg("answerCallbackQuery", {"callback_query_id": query_id})
+        return
+    if data == "settings:prizes":
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": "🪙 فهرست جوایز را انتخاب کن:", "reply_markup": telegram_keyboard([
+            [{"text": "پیش‌فرض", "callback_data": "prizes:default"}, {"text": "کم", "callback_data": "prizes:low"}],
+            [{"text": "متنوع", "callback_data": "prizes:varied"}],
+            [{"text": "⬅️ برگشت", "callback_data": "settings:main"}]
+        ])})
+        tg("answerCallbackQuery", {"callback_query_id": query_id})
+        return
+    if data == "settings:reset":
+        s = {"rows": DEFAULT_ROWS, "cols": DEFAULT_COLS, "choices": DEFAULT_CHOICES, "prizes": DEFAULT_PRIZES}
+        save_settings(user_id, s)
+        tg("answerCallbackQuery", {"callback_query_id": query_id, "text": "تنظیمات بازنشانی شد"})
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": settings_text(s), "reply_markup": settings_keyboard(s)})
+        return
+    if data.startswith("dim:"):
+        _, r, c = data.split(":")
+        s = user_settings(user_id); s["rows"] = int(r); s["cols"] = int(c)
+        s["choices"] = min(int(s["choices"]), int(r) * int(c)); save_settings(user_id, s)
+        tg("answerCallbackQuery", {"callback_query_id": query_id, "text": "اندازه جدول ذخیره شد"})
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": settings_text(s), "reply_markup": settings_keyboard(s)})
+        return
+    if data.startswith("choices:"):
+        n = int(data.split(":", 1)[1]); s = user_settings(user_id)
+        s["choices"] = min(n, s["rows"] * s["cols"]); save_settings(user_id, s)
+        tg("answerCallbackQuery", {"callback_query_id": query_id, "text": "تعداد انتخاب ذخیره شد"})
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": settings_text(s), "reply_markup": settings_keyboard(s)})
+        return
+    if data.startswith("prizes:"):
+        kind = data.split(":", 1)[1]
+        presets = {"default": DEFAULT_PRIZES, "low": [1, 2, 3, 5, 10], "varied": [5, 10, 20, 30, 50, 100, 200]}
+        s = user_settings(user_id); s["prizes"] = presets.get(kind, DEFAULT_PRIZES); save_settings(user_id, s)
+        tg("answerCallbackQuery", {"callback_query_id": query_id, "text": "جوایز ذخیره شد"})
+        tg("editMessageText", {"chat_id": query["message"]["chat"]["id"], "message_id": query["message"]["message_id"], "text": settings_text(s), "reply_markup": settings_keyboard(s)})
+        return
+    if data == "newgame":
+        g = make_game(user_id, name)
+        url = web_url(g["game_id"], g["player1_token"])
+        tg("answerCallbackQuery", {"callback_query_id": query_id, "text": "بازی ساخته شد"})
+        tg("sendMessage", {"chat_id": query["message"]["chat"]["id"], "text": f"بازی ساخته شد! شناسه: {g['game_id']}\nجدول: {g['rows_count']}×{g['cols_count']}", "reply_markup": telegram_keyboard([[
+            {"text": "پیوستن بازیکن دوم", "callback_data": f"join:{g['game_id']}"},
+            {"text": "🎮 باز کردن جدول", "web_app": {"url": url}}
+        ]])})
+        return
     if data.startswith("join:"):
         game_id = data.split(":", 1)[1]
         try:
@@ -483,7 +569,7 @@ def handle_callback(query: dict):
                 "chat_id": user_id,
                 "text": f"به بازی COIN HUNT پیوستی.\nبازیکن اول: {g['player1_name']}",
                 "reply_markup": telegram_keyboard([[
-                    {"text": "ورود به جدول بازی", "url": web_url(game_id, token)}
+                    {"text": "ورود به جدول بازی", "web_app": {"url": web_url(game_id, token)}}
                 ]]),
             })
             notify_game(game_id)
@@ -492,7 +578,7 @@ def handle_callback(query: dict):
                     "chat_id": g["creator_id"],
                     "text": f"بازیکن دوم ({name}) وارد بازی شد.",
                     "reply_markup": telegram_keyboard([[
-                        {"text": "ورود به جدول بازی", "url": web_url(game_id, g["player1_token"])}
+                        {"text": "ورود به جدول بازی", "web_app": {"url": web_url(game_id, g["player1_token"])}}
                     ]]),
                 })
             except Exception:
