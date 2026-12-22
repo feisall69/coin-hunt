@@ -41,6 +41,7 @@ app.add_middleware(
 )
 
 connections: Dict[str, set] = {}
+main_loop = None
 db_ready = False
 
 
@@ -175,19 +176,30 @@ def game_public(g: dict):
     }
 
 
-def notify_game(game_id: str):
-    g = get_game(game_id)
-    if not g:
-        return
-    payload = json.dumps({"type": "state", "game": game_public(g)}, ensure_ascii=False)
+async def _broadcast_game(game_id: str, payload: str):
     stale = []
     for ws in list(connections.get(game_id, set())):
         try:
-            asyncio.create_task(ws.send_text(payload))
+            await ws.send_text(payload)
         except Exception:
             stale.append(ws)
     for ws in stale:
         connections.get(game_id, set()).discard(ws)
+
+
+def notify_game(game_id: str):
+    g = get_game(game_id)
+    if not g or main_loop is None or not main_loop.is_running():
+        return
+    payload = json.dumps({"type": "state", "game": game_public(g)}, ensure_ascii=False)
+    try:
+        running = asyncio.get_running_loop()
+    except RuntimeError:
+        running = None
+    if running is main_loop:
+        asyncio.create_task(_broadcast_game(game_id, payload))
+    else:
+        asyncio.run_coroutine_threadsafe(_broadcast_game(game_id, payload), main_loop)
 
 
 def web_url(game_id: str, token: str):
@@ -258,7 +270,9 @@ def authorize(g: dict, token: str):
 
 
 @app.on_event("startup")
-def startup():
+async def startup():
+    global main_loop
+    main_loop = asyncio.get_running_loop()
     if DATABASE_URL:
         init_db()
     if BOT_TOKEN and PUBLIC_URL and WEBHOOK_SECRET:
