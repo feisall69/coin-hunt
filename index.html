@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COIN HUNT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#10131b;--panel:#1b2130;--muted:#9ba7bb;--red:#ff555d;--blue:#4da3ff;--gold:#ffd166}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font-family:Tahoma,Arial,sans-serif;padding:16px}
@@ -29,6 +30,8 @@ button{font-family:inherit}
 </section>
 </main>
 <script>
+const tgApp=window.Telegram?.WebApp;
+if(tgApp){tgApp.ready();tgApp.expand();}
 const params=new URLSearchParams(location.search);
 const gameId=params.get("game"), token=params.get("token");
 const API=localStorage.getItem("coin_hunt_api") || "https://YOUR-RENDER-SERVICE.onrender.com";
