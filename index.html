@@ -34,7 +34,7 @@ const tgApp=window.Telegram?.WebApp;
 if(tgApp){tgApp.ready();tgApp.expand();}
 const params=new URLSearchParams(location.search);
 const gameId=params.get("game"), token=params.get("token");
-const API=localStorage.getItem("coin_hunt_api") || "https://YOUR-RENDER-SERVICE.onrender.com";
+const API=localStorage.getItem("coin_hunt_api") || "https://coin-hunt-server.onrender.com";
 let state=null, ws=null, busy=false;
 const $=id=>document.getElementById(id);
 function status(t,cls=""){ $("status").className=cls; $("status").textContent=t; }
