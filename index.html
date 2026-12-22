@@ -1,46 +1,1398 @@
+
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d1b"><title>COIN HUNT</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<html lang="fa" dir="rtl">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+ name="viewport"
+ content="width=device-width,initial-scale=1,maximum-scale=1"
+>
+
+<meta
+ name="theme-color"
+ content="#090d1b"
+>
+
+<title>COIN HUNT</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#090d1b;--panel:#17223a;--line:#344563;--muted:#9aabc7;--red:#ff526d;--blue:#42a5ff;--gold:#ffd477}
-*{box-sizing:border-box}body{margin:0;padding:18px 13px 30px;color:#f5f7ff;font-family:Tahoma,Arial;background:radial-gradient(ellipse at 15% 0%,#34205a66,transparent 42%),radial-gradient(ellipse at 95% 20%,#123b6666,transparent 38%),linear-gradient(160deg,#0b1020,#080c17 72%)}
-main{width:min(100%,570px);margin:auto}.hero{text-align:center;padding:10px 8px 18px}h1{font-size:32px;letter-spacing:2px;margin:12px 0 4px}.sub{color:var(--muted);font-size:12px}
-.panel{background:linear-gradient(145deg,#17223aee,#10182aee);border:1px solid #34456388;border-radius:21px;padding:16px;margin-bottom:14px;box-shadow:0 14px 38px #0007}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.head b{font-size:14px}.tag{font-size:10px;color:#61e6bd;border:1px solid #286b5c;border-radius:99px;padding:5px 9px}
-label{display:block;color:#c8d4ea;font-size:12px;margin:13px 0 7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #344968;background:#0b1425;color:white;font:13px Tahoma}.hint{font-size:10px;color:var(--muted);line-height:1.8;margin-top:5px}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{padding:8px 10px;border-radius:10px;border:1px solid #344968;background:#101a2e;color:#cbd7ec;font:11px Tahoma}.chip.active{border-color:#9b82ff;background:#302653}
-.btn{width:100%;border:0;border-radius:14px;padding:14px;margin-top:16px;font:bold 14px Tahoma;color:#11162a;background:linear-gradient(110deg,#ffe49a,#f5b84f)}.bluebtn{background:linear-gradient(110deg,#9bd4ff,#4b9df0)}
-#message{display:none;text-align:center;font-size:12px;line-height:1.8;padding:10px;margin-top:12px;border-radius:12px;background:#281522;color:#ff9aa8}#message.show{display:block}#message.ok{background:#102820;color:#8df0ca}
-#game{display:none}.scores{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}.player{text-align:center;background:#0b1222;border:1px solid var(--line);border-radius:15px;padding:11px}.player:first-child{border-top:3px solid var(--red)}.player:last-child{border-top:3px solid var(--blue)}.player small{color:var(--muted)}.score{font-size:29px;font-weight:bold;margin:4px}.player:first-child .score{color:#ff8295}.player:last-child .score{color:#7dc4ff}.pname{font-size:10px;color:#c8d4ea}
-#status{text-align:center;line-height:1.9;font-size:12px;background:#0b1425;border:1px solid #263958;border-radius:12px;padding:10px;margin-bottom:13px}#board{display:grid;gap:7px}.cell{min-width:0;aspect-ratio:1;border:1px solid #3b4d6c;border-radius:11px;color:white;font:bold clamp(14px,4.4vw,23px) Tahoma;background:linear-gradient(145deg,#293956,#1a2740)}.cell:disabled{opacity:1}.cell.p1{color:#ff9aaa;border-color:var(--red);background:#512738}.cell.p2{color:#9bd3ff;border-color:var(--blue);background:#193e60}.legend{text-align:center;color:var(--muted);font-size:11px;margin-top:13px}.foot{text-align:center;color:#71819e;font-size:10px}
-</style></head><body><main>
-<header class="hero"><div class="tag">MULTIPLAYER GAME</div><h1>COIN HUNT</h1><div class="sub">رقابت دونفره برای امتیاز بیشتر</div></header>
-<section id="settings" class="panel"><div class="head"><b>ساخت بازی جدید</b><span class="tag">تنظیمات</span></div>
-<div class="two"><div><label>تعداد ردیف</label><select id="rows"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
-<div><label>تعداد ستون</label><select id="cols"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div></div>
-<label>تعداد انتخاب هر بازیکن</label><input id="choices" type="number" min="1" value="5"><div class="hint">هر بازیکن به همین تعداد خانه انتخاب می‌کند.</div>
-<label>فهرست امتیاز خانه‌ها</label><input id="prizes" value="10,15,20,30,50,70,100"><div class="hint">اعداد را با ویرگول جدا کن؛ مقدار هر خانه تصادفی انتخاب می‌شود.</div>
-<div class="chips"><button class="chip active" data-p="10,15,20,30,50,70,100">معمولی</button><button class="chip" data-p="5,10,15,20,25,30">آسان</button><button class="chip" data-p="20,40,60,80,100,150">پیشرفته</button></div>
-<button id="create" class="btn">ساخت بازی و ارسال دعوت</button><div id="message"></div></section>
-<section id="game" class="panel"><div class="head"><b>صفحه بازی</b><span class="tag">آنلاین</span></div>
-<div class="scores"><div class="player"><small>بازیکن اول</small><div id="score1" class="score">0</div><div id="name1" class="pname">—</div></div><div class="player"><small>بازیکن دوم</small><div id="score2" class="score">0</div><div id="name2" class="pname">در انتظار</div></div></div>
-<div id="status">در حال اتصال…</div><div id="board"></div><div class="legend">🔴 بازیکن اول　 🔵 بازیکن دوم</div><button id="invite" class="btn bluebtn" style="display:none">ارسال دعوت برای دوست</button></section>
-<div class="foot">COIN HUNT · بازی دوستانه دونفره</div></main>
+
+:root{
+ color-scheme:dark;
+
+ --bg:#090d1b;
+ --panel:#121b30;
+ --panel2:#192641;
+ --line:#2c3d5d;
+ --muted:#9aabc7;
+ --white:#f5f7ff;
+
+ --red:#ff526d;
+ --blue:#42a5ff;
+ --gold:#ffd477;
+ --mint:#61e6bd;
+}
+
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ min-height:100vh;
+ padding:17px 13px 30px;
+
+ color:var(--white);
+
+ font-family:Tahoma,Arial,sans-serif;
+
+ background:
+ radial-gradient(
+  ellipse at 15% 0%,
+  #34205a66,
+  transparent 42%
+ ),
+ radial-gradient(
+  ellipse at 95% 20%,
+  #123b6666,
+  transparent 38%
+ ),
+ linear-gradient(
+  160deg,
+  #0b1020,
+  #080c17 72%
+ );
+}
+
+main{
+ width:min(100%,570px);
+ margin:auto;
+}
+
+.hero{
+ text-align:center;
+ padding:10px 8px 19px;
+}
+
+.logo{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+
+ padding:8px 14px;
+
+ border:1px solid #52628a66;
+ border-radius:999px;
+
+ background:#ffffff08;
+ color:#d8e2ff;
+
+ font-size:10px;
+ letter-spacing:2px;
+ font-weight:bold;
+}
+
+.mark{
+ width:25px;
+ height:25px;
+
+ border-radius:8px;
+
+ display:grid;
+ place-items:center;
+
+ color:#16172a;
+ background:linear-gradient(135deg,#ffe49a,#e9a93c);
+
+ font-size:15px;
+}
+
+h1{
+ font-size:clamp(28px,7vw,36px);
+ letter-spacing:2px;
+ margin:12px 0 4px;
+}
+
+.subtitle{
+ color:var(--muted);
+ font-size:12px;
+}
+
+.panel{
+ background:linear-gradient(
+  145deg,
+  #17223aee,
+  #10182aee
+ );
+
+ border:1px solid #34456388;
+ border-radius:22px;
+
+ padding:16px;
+ margin-bottom:14px;
+
+ box-shadow:0 14px 38px #0007;
+}
+
+.head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+
+ margin-bottom:14px;
+}
+
+.title{
+ font-size:14px;
+ font-weight:bold;
+}
+
+.tag{
+ font-size:10px;
+ color:var(--mint);
+
+ border:1px solid #286b5c;
+ border-radius:99px;
+
+ padding:5px 9px;
+}
+
+.field{
+ margin:14px 0;
+}
+
+.field label{
+ display:block;
+
+ font-size:12px;
+ color:#c6d4eb;
+
+ margin-bottom:8px;
+}
+
+.field small{
+ display:block;
+
+ color:var(--muted);
+
+ font-size:10px;
+ margin-top:6px;
+
+ line-height:1.7;
+}
+
+.two{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+select,
+input{
+ width:100%;
+
+ background:#0b1425;
+ border:1px solid #344765;
+ border-radius:12px;
+
+ padding:13px;
+
+ color:#fff;
+ font:inherit;
+ font-size:13px;
+
+ outline:none;
+}
+
+select:focus,
+input:focus{
+ border-color:#8b80ff;
+ box-shadow:0 0 0 3px #8b80ff22;
+}
+
+button{
+ font-family:inherit;
+}
+
+.primary{
+ width:100%;
+
+ border:0;
+ border-radius:14px;
+
+ padding:15px 13px;
+ margin-top:8px;
+
+ color:#15182b;
+
+ font-weight:900;
+ font-size:14px;
+
+ background:linear-gradient(
+  100deg,
+  #ffe49a,
+  #eab34d
+ );
+
+ box-shadow:0 8px 24px #eab34d30;
+
+ cursor:pointer;
+}
+
+.primary:disabled{
+ opacity:.55;
+ cursor:wait;
+}
+
+.note{
+ font-size:11px;
+ line-height:1.9;
+
+ color:var(--muted);
+
+ margin:12px 2px 0;
+}
+
+.message{
+ display:none;
+
+ padding:11px;
+
+ border-radius:12px;
+
+ background:#102820;
+ color:#8df0ca;
+
+ font-size:12px;
+ line-height:1.8;
+
+ margin-top:12px;
+
+ word-break:break-word;
+}
+
+.message.err{
+ background:#281522;
+ color:#ff9aa8;
+}
+
+.scoreboard{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.player{
+ text-align:center;
+
+ border-radius:16px;
+ padding:12px 7px;
+
+ background:#0b1222;
+ border:1px solid var(--line);
+}
+
+.player:first-child{
+ border-top:3px solid var(--red);
+}
+
+.player:last-child{
+ border-top:3px solid var(--blue);
+}
+
+.p-label{
+ font-size:11px;
+ color:var(--muted);
+}
+
+.score{
+ font-size:29px;
+ font-weight:900;
+ line-height:1.5;
+}
+
+.player:first-child .score{
+ color:#ff8295;
+}
+
+.player:last-child .score{
+ color:#7dc4ff;
+}
+
+.p-name{
+ font-size:10px;
+ color:#c8d4ea;
+
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+#status{
+ text-align:center;
+ line-height:1.9;
+
+ font-size:12px;
+ color:#dbe6fa;
+
+ background:#0b1425;
+ border:1px solid #263958;
+ border-radius:13px;
+
+ padding:10px;
+ margin-bottom:13px;
+}
+
+#board{
+ display:grid;
+ gap:7px;
+}
+
+.cell{
+ min-width:0;
+ aspect-ratio:1;
+
+ border:1px solid #3b4d6c;
+ border-radius:11px;
+
+ color:#fff;
+
+ font-size:clamp(14px,4.4vw,23px);
+ font-weight:900;
+
+ background:linear-gradient(
+  145deg,
+  #293956,
+  #1a2740
+ );
+
+ cursor:pointer;
+}
+
+.cell:disabled{
+ cursor:default;
+ opacity:1;
+}
+
+.cell.p1{
+ color:#ff9aaa;
+
+ border-color:var(--red);
+
+ background:linear-gradient(
+  145deg,
+  #713044,
+  #3c1d31
+ );
+}
+
+.cell.p2{
+ color:#9bd3ff;
+
+ border-color:var(--blue);
+
+ background:linear-gradient(
+  145deg,
+  #214f78,
+  #17304e
+ );
+}
+
+.legend{
+ display:flex;
+ justify-content:center;
+ gap:22px;
+
+ margin-top:13px;
+
+ color:var(--muted);
+ font-size:11px;
+}
+
+.legend span{
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+
+.dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+}
+
+.red{
+ background:var(--red);
+}
+
+.blue{
+ background:var(--blue);
+}
+
+.footer{
+ text-align:center;
+
+ color:#71819e;
+ font-size:10px;
+
+ padding-top:3px;
+}
+
+.hidden{
+ display:none!important;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<header class="hero">
+
+ <div class="logo">
+  <span class="mark">✦</span>
+  MULTIPLAYER GAME
+ </div>
+
+ <h1>COIN HUNT</h1>
+
+ <div class="subtitle">
+  بازی دونفره · رقابت برای امتیاز بیشتر
+ </div>
+
+</header>
+
+
+<!-- =====================================
+     GAME SETTINGS
+===================================== -->
+
+<section id="setup">
+
+ <div class="panel">
+
+  <div class="head">
+
+   <div class="title">
+    ⚙️ تنظیمات بازی
+   </div>
+
+   <span class="tag">
+    پنل سازنده
+   </span>
+
+  </div>
+
+
+  <div class="two">
+
+   <div class="field">
+
+    <label for="rows">
+     تعداد ردیف
+    </label>
+
+    <select id="rows">
+
+     <option>3</option>
+     <option>4</option>
+     <option>5</option>
+     <option selected>6</option>
+     <option>7</option>
+     <option>8</option>
+     <option>9</option>
+     <option>10</option>
+     <option>11</option>
+     <option>12</option>
+
+    </select>
+
+   </div>
+
+
+   <div class="field">
+
+    <label for="cols">
+     تعداد ستون
+    </label>
+
+    <select id="cols">
+
+     <option>3</option>
+     <option>4</option>
+     <option>5</option>
+     <option selected>6</option>
+     <option>7</option>
+     <option>8</option>
+     <option>9</option>
+     <option>10</option>
+     <option>11</option>
+     <option>12</option>
+
+    </select>
+
+   </div>
+
+  </div>
+
+
+  <div class="field">
+
+   <label for="choices">
+    تعداد انتخاب هر بازیکن
+   </label>
+
+   <input
+    id="choices"
+    type="number"
+    min="1"
+    max="36"
+    value="5"
+   >
+
+   <small id="maxhint">
+    حداکثر انتخاب براساس تعداد خانه‌های جدول تغییر می‌کند.
+   </small>
+
+  </div>
+
+
+  <div class="field">
+
+   <label for="prizes">
+    اعداد جایزه
+   </label>
+
+   <input
+    id="prizes"
+    value="10, 15, 20, 30, 50, 70, 100"
+   >
+
+   <small>
+    اعداد را با کاما یا ویرگول فارسی جدا کن.
+    برای خانه‌ها به‌صورت تصادفی انتخاب می‌شوند.
+   </small>
+
+  </div>
+
+
+  <button
+   id="create"
+   class="primary"
+   type="button"
+  >
+   ساخت بازی با این تنظیمات
+  </button>
+
+
+  <button
+   id="invite"
+   class="primary hidden"
+   type="button"
+  >
+   ✉️ دعوت دوست به بازی
+  </button>
+
+
+  <div
+   id="setupMsg"
+   class="message"
+  ></div>
+
+
+  <p class="note">
+   ابتدا بازی را بساز؛ سپس دکمه دعوت دوست را بزن
+   و چت دوستت را انتخاب کن.
+  </p>
+
+ </div>
+
+</section>
+
+
+<!-- =====================================
+     GAME SCREEN
+===================================== -->
+
+<section
+ id="game"
+ class="hidden"
+>
+
+ <div class="panel scoreboard">
+
+  <div class="player">
+
+   <div class="p-label">
+    بازیکن اول
+   </div>
+
+   <div
+    class="score"
+    id="score1"
+   >
+    0
+   </div>
+
+   <div
+    class="p-name"
+    id="name1"
+   >
+    —
+   </div>
+
+  </div>
+
+
+  <div class="player">
+
+   <div class="p-label">
+    بازیکن دوم
+   </div>
+
+   <div
+    class="score"
+    id="score2"
+   >
+    0
+   </div>
+
+   <div
+    class="p-name"
+    id="name2"
+   >
+    در انتظار
+   </div>
+
+  </div>
+
+ </div>
+
+
+ <div class="panel">
+
+  <div class="head">
+
+   <div class="title">
+    صفحه بازی
+   </div>
+
+   <span class="tag">
+    ● آنلاین
+   </span>
+
+  </div>
+
+
+  <div id="status">
+   در حال اتصال…
+  </div>
+
+
+  <div id="board"></div>
+
+
+  <div class="legend">
+
+   <span>
+    <i class="dot red"></i>
+    بازیکن اول
+   </span>
+
+   <span>
+    <i class="dot blue"></i>
+    بازیکن دوم
+   </span>
+
+  </div>
+
+ </div>
+
+</section>
+
+
+<div class="footer">
+ COIN HUNT · بازی دوستانه دونفره
+</div>
+
+</main>
+
+
 <script>
-const API="https://coin-hunt-server.onrender.com",tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-const $=id=>document.getElementById(id);let gameId=null,token=null,ws=null,busy=false;
-function message(t,ok=false){$("message").textContent=t;$("message").className="show"+(ok?" ok":"")}
-document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("prizes").value=b.dataset.p});
-$("create").onclick=async()=>{const rows=+$("rows").value,cols=+$("cols").value,choices=+$("choices").value,prizes=$("prizes").value.split(/[،,]/).map(x=>Number(x.trim()));
-if(!choices||choices<1||choices>Math.floor(rows*cols/2))return message("تعداد انتخاب باید بین ۱ و نصف خانه‌های جدول باشد.");
-if(!prizes.length||prizes.length>30||prizes.some(x=>!Number.isInteger(x)||x<0))return message("فهرست امتیازها معتبر نیست.");
-const b=$("create");b.disabled=true;b.textContent="در حال ساخت…";try{const r=await fetch(API+"/api/webapp/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({init_data:tg?.initData||"",rows,cols,choices,prizes})});const d=await r.json();if(!r.ok)throw Error(d.detail||"ساخت بازی ناموفق بود");gameId=d.game_id;token=d.token;$("settings").style.display="none";$("game").style.display="block";$("invite").style.display="block";$("invite").onclick=share;render(d.game);connect();}catch(e){message(e.message)}finally{b.disabled=false;b.textContent="ساخت بازی و ارسال دعوت"}};
-function share(){if(tg?.switchInlineQuery){tg.switchInlineQuery("invite_"+gameId,["users"]);}else{message("برای ارسال دعوت، بازی را داخل تلگرام و از طریق وب‌اپ باز کن.");}}
-function render(g){$("score1").textContent=g.scores["1"]||0;$("score2").textContent=g.scores["2"]||0;$("name1").textContent=g.players["1"]||"بازیکن اول";$("name2").textContent=g.players["2"]||"در انتظار";
-if(g.status==="waiting")$("status").textContent="دعوت را برای دوستت بفرست؛ منتظر ورود بازیکن دوم هستیم.";else if(g.status==="finished")$("status").textContent="بازی تمام شد! امتیاز نهایی: "+g.scores["1"]+" - "+g.scores["2"];else $("status").textContent="نوبت "+(g.turn===1?"بازیکن اول":"بازیکن دوم")+" | انتخاب‌ها: "+(g.counts[String(g.turn)]||0)+"/"+g.max_choices;
-const board=$("board");board.style.gridTemplateColumns=`repeat(${g.cols},1fr)`;board.innerHTML="";g.board.forEach((v,i)=>{const b=document.createElement("button");b.className="cell";const opened=g.opened.includes(i);if(opened){b.textContent=v;b.classList.add(Number((g.opened_by||{})[String(i)]||1)===1?"p1":"p2");b.disabled=true}else{b.disabled=g.status!=="active";b.onclick=()=>choose(i)}board.appendChild(b)})}
-async function choose(cell){if(busy)return;busy=true;try{const r=await fetch(`${API}/api/games/${gameId}/choose`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,cell})});const d=await r.json();if(!r.ok)throw Error(d.detail||"انتخاب ناموفق");render(d)}catch(e){$("status").textContent=e.message}finally{busy=false}}
-function connect(){if(ws)return;try{ws=new WebSocket(API.replace(/^http/,"ws")+`/ws/${gameId}?token=${encodeURIComponent(token)}`);ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.game)render(d.game)};ws.onclose=()=>{ws=null;setTimeout(connect,3000)}}catch(e){}}
-async function loadExisting(){const p=new URLSearchParams(location.search),g=p.get("game"),t=p.get("token");if(!g||!t)return;gameId=g;token=t;$("settings").style.display="none";$("game").style.display="block";try{const r=await fetch(`${API}/api/games/${g}?token=${encodeURIComponent(t)}`),d=await r.json();if(!r.ok)throw Error(d.detail||"بازی پیدا نشد");render(d);connect()}catch(e){$("status").textContent=e.message}}
-loadExisting();
-</script></body></html>
+
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
+const API = "https://coin-hunt-server.onrender.com";
+
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+ tg.ready();
+ tg.expand();
+}
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(
+ location.search
+);
+
+let ws = null;
+let busy = false;
+let inviteQuery = "";
+
+
+// ==========================================
+// MESSAGE FUNCTIONS
+// ==========================================
+
+function showMessage(
+ id,
+ text,
+ error = false
+){
+
+ const el = $(id);
+
+ el.textContent = text;
+
+ el.className =
+  "message" + (error ? " err" : "");
+
+ el.style.display = "block";
+}
+
+
+function hideMessage(id){
+
+ $(id).style.display = "none";
+
+}
+
+
+// ==========================================
+// SETTINGS
+// ==========================================
+
+function syncMax(){
+
+ const max =
+  Number($("rows").value) *
+  Number($("cols").value);
+
+ $("choices").max = max;
+
+ $("maxhint").textContent =
+  `حداکثر برای این جدول: ${max} انتخاب`;
+
+ if (
+  Number($("choices").value) > max
+ ){
+  $("choices").value = max;
+ }
+
+}
+
+$("rows").addEventListener(
+ "change",
+ syncMax
+);
+
+$("cols").addEventListener(
+ "change",
+ syncMax
+);
+
+syncMax();
+
+
+function parsePrizes(){
+
+ const values = $("prizes")
+  .value
+  .replace(/[،؛;]/g, ",")
+  .split(",")
+  .map(x => x.trim())
+  .filter(Boolean)
+  .map(Number);
+
+ if (
+  !values.length ||
+  values.some(
+   x =>
+    !Number.isInteger(x) ||
+    x < 0 ||
+    x > 1000000
+  )
+ ){
+  throw Error(
+   "فهرست جوایز را با اعداد صحیح معتبر وارد کن."
+  );
+ }
+
+ return values;
+
+}
+
+
+// ==========================================
+// CREATE GAME
+// ==========================================
+
+$("create").addEventListener(
+ "click",
+ async () => {
+
+  hideMessage("setupMsg");
+
+  if (!tg?.initData){
+
+   showMessage(
+    "setupMsg",
+    "این پنل باید از دکمه داخل پیوی ربات باز شود تا تلگرام بتواند هویتت را تأیید کند.",
+    true
+   );
+
+   return;
+
+  }
+
+
+  const rows =
+   Number($("rows").value);
+
+  const cols =
+   Number($("cols").value);
+
+  const choices =
+   Number($("choices").value);
+
+
+  if (
+   !Number.isInteger(choices) ||
+   choices < 1 ||
+   choices > rows * cols
+  ){
+
+   showMessage(
+    "setupMsg",
+    "تعداد انتخاب باید بین ۱ و تعداد خانه‌های جدول باشد.",
+    true
+   );
+
+   return;
+
+  }
+
+
+  let prizes;
+
+  try{
+
+   prizes = parsePrizes();
+
+  }catch(error){
+
+   showMessage(
+    "setupMsg",
+    error.message,
+    true
+   );
+
+   return;
+
+  }
+
+
+  const btn = $("create");
+
+  btn.disabled = true;
+
+  btn.textContent =
+   "در حال ساخت بازی…";
+
+
+  try{
+
+   const response = await fetch(
+    API + "/api/games/create",
+    {
+     method: "POST",
+
+     headers: {
+      "Content-Type": "application/json"
+     },
+
+     body: JSON.stringify({
+
+      init_data: tg.initData,
+
+      rows,
+      cols,
+      choices,
+      prizes
+
+     })
+    }
+   );
+
+
+   const data = await response.json();
+
+
+   if (!response.ok){
+
+    throw Error(
+     data.detail || "ساخت بازی ناموفق بود."
+    );
+
+   }
+
+
+   // Save invitation query.
+   inviteQuery = data.share_query;
+
+
+   // Show invitation button after successful creation.
+   $("invite").classList.remove("hidden");
+
+
+   showMessage(
+    "setupMsg",
+    "بازی ساخته شد! حالا دکمه «دعوت دوست به بازی» را بزن تا چت دوستت را انتخاب کنی."
+   );
+
+
+  }catch(error){
+
+   showMessage(
+    "setupMsg",
+    error.message,
+    true
+   );
+
+  }finally{
+
+   btn.disabled = false;
+
+   btn.textContent =
+    "ساخت بازی با این تنظیمات";
+
+  }
+
+ });
+
+
+// ==========================================
+// INVITE FRIEND
+// ==========================================
+
+$("invite").addEventListener(
+ "click",
+ async () => {
+
+  if (!inviteQuery){
+
+   showMessage(
+    "setupMsg",
+    "ابتدا بازی را بساز.",
+    true
+   );
+
+   return;
+
+  }
+
+
+  if (
+   typeof tg?.switchInlineQuery === "function"
+  ){
+
+   // Open Telegram chat selector.
+   // The user chooses the destination chat.
+   tg.switchInlineQuery(
+    inviteQuery,
+    ["users"]
+   );
+
+  }else{
+
+   showMessage(
+    "setupMsg",
+    "نسخه تلگرام شما انتخاب چت از وب‌اپ را پشتیبانی نمی‌کند. عبارت دعوت: " + inviteQuery,
+    true
+   );
+
+   try{
+
+    await navigator.clipboard?.writeText(
+     inviteQuery
+    );
+
+   }catch(_){}
+
+  }
+
+ });
+
+
+// ==========================================
+// GAME STATUS
+// ==========================================
+
+function status(
+ text,
+ error = false
+){
+
+ $("status").textContent = text;
+
+ $("status").style.color =
+  error ? "#ff9aa8" : "#dbe6fa";
+
+}
+
+
+// ==========================================
+// RENDER GAME
+// ==========================================
+
+function render(game){
+
+ $("score1").textContent =
+  game.scores["1"] || 0;
+
+ $("score2").textContent =
+  game.scores["2"] || 0;
+
+
+ $("name1").textContent =
+  game.players["1"] || "بازیکن اول";
+
+ $("name2").textContent =
+  game.players["2"] || "در انتظار";
+
+
+ if (game.status === "waiting"){
+
+  status(
+   "در انتظار پیوستن بازیکن دوم…"
+  );
+
+ }else if (
+  game.status === "finished"
+ ){
+
+  status(
+   "بازی تمام شد! امتیاز نهایی: " +
+   game.scores["1"] +
+   " - " +
+   game.scores["2"]
+  );
+
+ }else if (
+  game.status === "paused"
+ ){
+
+  status(
+   "بازی به دلیل بی‌فعالیتی متوقف شده است.",
+   true
+  );
+
+ }else{
+
+  status(
+   "نوبت " +
+   (
+    game.turn === 1
+     ? "بازیکن اول"
+     : "بازیکن دوم"
+   ) +
+   " | انتخاب‌ها: " +
+   (
+    game.counts[String(game.turn)] || 0
+   ) +
+   "/" +
+   game.max_choices
+  );
+
+ }
+
+
+ const board = $("board");
+
+ board.style.gridTemplateColumns =
+  `repeat(${game.cols},1fr)`;
+
+ board.innerHTML = "";
+
+
+ game.board.forEach(
+  (value, index) => {
+
+   const button =
+    document.createElement("button");
+
+   button.type = "button";
+
+   button.className = "cell";
+
+   const opened =
+    game.opened.includes(index);
+
+
+   if (opened){
+
+    const owner = Number(
+     (game.opened_by || {})[
+      String(index)
+     ] || 1
+    );
+
+    // Only show the prize number.
+    // No coin symbol is displayed.
+    button.textContent =
+     String(value);
+
+    button.classList.add(
+     owner === 1 ? "p1" : "p2"
+    );
+
+    button.disabled = true;
+
+   }else{
+
+    button.textContent = "";
+
+    button.disabled =
+     game.status !== "active";
+
+    button.addEventListener(
+     "click",
+     () => choose(index)
+    );
+
+   }
+
+
+   board.appendChild(button);
+
+  }
+ );
+
+}
+
+
+// ==========================================
+// CHOOSE CELL
+// ==========================================
+
+async function choose(cell){
+
+ if (busy) return;
+
+ busy = true;
+
+ try{
+
+  const response = await fetch(
+   `${API}/api/games/${encodeURIComponent(params.get("game"))}/choose`,
+   {
+    method: "POST",
+
+    headers: {
+     "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+
+     token: params.get("token"),
+
+     cell
+
+    })
+   }
+  );
+
+
+  const data = await response.json();
+
+
+  if (!response.ok){
+
+   throw Error(
+    data.detail || "انتخاب انجام نشد"
+   );
+
+  }
+
+
+  render(data);
+
+
+ }catch(error){
+
+  status(
+   error.message,
+   true
+  );
+
+ }finally{
+
+  busy = false;
+
+ }
+
+}
+
+
+// ==========================================
+// LOAD GAME
+// ==========================================
+
+async function loadGame(){
+
+ $("setup").classList.add("hidden");
+
+ $("game").classList.remove("hidden");
+
+
+ const gid = params.get("game");
+
+ const token = params.get("token");
+
+
+ if (!gid || !token){
+
+  status(
+   "لینک بازی معتبر نیست.",
+   true
+  );
+
+  return;
+
+ }
+
+
+ try{
+
+  const response = await fetch(
+   `${API}/api/games/${encodeURIComponent(gid)}?token=${encodeURIComponent(token)}`
+  );
+
+
+  const data = await response.json();
+
+
+  if (!response.ok){
+
+   throw Error(
+    data.detail || "دریافت بازی ناموفق بود"
+   );
+
+  }
+
+
+  render(data);
+
+  connect(gid, token);
+
+
+ }catch(error){
+
+  status(
+   "اتصال برقرار نشد: " + error.message,
+   true
+  );
+
+ }
+
+}
+
+
+// ==========================================
+// WEBSOCKET CONNECTION
+// ==========================================
+
+function connect(gid, token){
+
+ if (ws) return;
+
+ try{
+
+  ws = new WebSocket(
+   API.replace(/^http/, "ws") +
+   `/ws/${encodeURIComponent(gid)}?token=${encodeURIComponent(token)}`
+  );
+
+
+  ws.onmessage = event => {
+
+   try{
+
+    const data = JSON.parse(
+     event.data
+    );
+
+    if (data.game){
+
+     render(data.game);
+
+    }
+
+   }catch(_){}
+
+  };
+
+
+  ws.onclose = () => {
+
+   ws = null;
+
+   setTimeout(
+    () => connect(gid, token),
+    3000
+   );
+
+  };
+
+
+  ws.onerror = () => {
+
+   try{
+    ws.close();
+   }catch(_){}
+
+  };
+
+
+ }catch(_){}
+
+}
+
+
+// ==========================================
+// START
+// ==========================================
+
+if (params.has("game")){
+
+ loadGame();
+
+}
+
+</script>
+
+</body>
+</html>
