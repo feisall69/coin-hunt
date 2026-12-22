@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1b"><title>COIN HUNT</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090d1b;--panel:#17223a;--line:#344563;--muted:#9aabc7;--red:#ff526d;--blue:#42a5ff;--gold:#ffd477}
+*{box-sizing:border-box}body{margin:0;padding:18px 13px 30px;color:#f5f7ff;font-family:Tahoma,Arial;background:radial-gradient(ellipse at 15% 0%,#34205a66,transparent 42%),radial-gradient(ellipse at 95% 20%,#123b6666,transparent 38%),linear-gradient(160deg,#0b1020,#080c17 72%)}
+main{width:min(100%,570px);margin:auto}.hero{text-align:center;padding:10px 8px 18px}h1{font-size:32px;letter-spacing:2px;margin:12px 0 4px}.sub{color:var(--muted);font-size:12px}
+.panel{background:linear-gradient(145deg,#17223aee,#10182aee);border:1px solid #34456388;border-radius:21px;padding:16px;margin-bottom:14px;box-shadow:0 14px 38px #0007}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.head b{font-size:14px}.tag{font-size:10px;color:#61e6bd;border:1px solid #286b5c;border-radius:99px;padding:5px 9px}
+label{display:block;color:#c8d4ea;font-size:12px;margin:13px 0 7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #344968;background:#0b1425;color:white;font:13px Tahoma}.hint{font-size:10px;color:var(--muted);line-height:1.8;margin-top:5px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{padding:8px 10px;border-radius:10px;border:1px solid #344968;background:#101a2e;color:#cbd7ec;font:11px Tahoma}.chip.active{border-color:#9b82ff;background:#302653}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;margin-top:16px;font:bold 14px Tahoma;color:#11162a;background:linear-gradient(110deg,#ffe49a,#f5b84f)}.bluebtn{background:linear-gradient(110deg,#9bd4ff,#4b9df0)}
+#message{display:none;text-align:center;font-size:12px;line-height:1.8;padding:10px;margin-top:12px;border-radius:12px;background:#281522;color:#ff9aa8}#message.show{display:block}#message.ok{background:#102820;color:#8df0ca}
+#game{display:none}.scores{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}.player{text-align:center;background:#0b1222;border:1px solid var(--line);border-radius:15px;padding:11px}.player:first-child{border-top:3px solid var(--red)}.player:last-child{border-top:3px solid var(--blue)}.player small{color:var(--muted)}.score{font-size:29px;font-weight:bold;margin:4px}.player:first-child .score{color:#ff8295}.player:last-child .score{color:#7dc4ff}.pname{font-size:10px;color:#c8d4ea}
+#status{text-align:center;line-height:1.9;font-size:12px;background:#0b1425;border:1px solid #263958;border-radius:12px;padding:10px;margin-bottom:13px}#board{display:grid;gap:7px}.cell{min-width:0;aspect-ratio:1;border:1px solid #3b4d6c;border-radius:11px;color:white;font:bold clamp(14px,4.4vw,23px) Tahoma;background:linear-gradient(145deg,#293956,#1a2740)}.cell:disabled{opacity:1}.cell.p1{color:#ff9aaa;border-color:var(--red);background:#512738}.cell.p2{color:#9bd3ff;border-color:var(--blue);background:#193e60}.legend{text-align:center;color:var(--muted);font-size:11px;margin-top:13px}.foot{text-align:center;color:#71819e;font-size:10px}
+</style></head><body><main>
+<header class="hero"><div class="tag">MULTIPLAYER GAME</div><h1>COIN HUNT</h1><div class="sub">رقابت دونفره برای امتیاز بیشتر</div></header>
+<section id="settings" class="panel"><div class="head"><b>ساخت بازی جدید</b><span class="tag">تنظیمات</span></div>
+<div class="two"><div><label>تعداد ردیف</label><select id="rows"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+<div><label>تعداد ستون</label><select id="cols"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div></div>
+<label>تعداد انتخاب هر بازیکن</label><input id="choices" type="number" min="1" value="5"><div class="hint">هر بازیکن به همین تعداد خانه انتخاب می‌کند.</div>
+<label>فهرست امتیاز خانه‌ها</label><input id="prizes" value="10,15,20,30,50,70,100"><div class="hint">اعداد را با ویرگول جدا کن؛ مقدار هر خانه تصادفی انتخاب می‌شود.</div>
+<div class="chips"><button class="chip active" data-p="10,15,20,30,50,70,100">معمولی</button><button class="chip" data-p="5,10,15,20,25,30">آسان</button><button class="chip" data-p="20,40,60,80,100,150">پیشرفته</button></div>
+<button id="create" class="btn">ساخت بازی و ارسال دعوت</button><div id="message"></div></section>
+<section id="game" class="panel"><div class="head"><b>صفحه بازی</b><span class="tag">آنلاین</span></div>
+<div class="scores"><div class="player"><small>بازیکن اول</small><div id="score1" class="score">0</div><div id="name1" class="pname">—</div></div><div class="player"><small>بازیکن دوم</small><div id="score2" class="score">0</div><div id="name2" class="pname">در انتظار</div></div></div>
+<div id="status">در حال اتصال…</div><div id="board"></div><div class="legend">🔴 بازیکن اول　 🔵 بازیکن دوم</div><button id="invite" class="btn bluebtn" style="display:none">ارسال دعوت برای دوست</button></section>
+<div class="foot">COIN HUNT · بازی دوستانه دونفره</div></main>
+<script>
+const API="https://coin-hunt-server.onrender.com",tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+const $=id=>document.getElementById(id);let gameId=null,token=null,ws=null,busy=false;
+function message(t,ok=false){$("message").textContent=t;$("message").className="show"+(ok?" ok":"")}
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("prizes").value=b.dataset.p});
+$("create").onclick=async()=>{const rows=+$("rows").value,cols=+$("cols").value,choices=+$("choices").value,prizes=$("prizes").value.split(/[،,]/).map(x=>Number(x.trim()));
+if(!choices||choices<1||choices>Math.floor(rows*cols/2))return message("تعداد انتخاب باید بین ۱ و نصف خانه‌های جدول باشد.");
+if(!prizes.length||prizes.length>30||prizes.some(x=>!Number.isInteger(x)||x<0))return message("فهرست امتیازها معتبر نیست.");
+const b=$("create");b.disabled=true;b.textContent="در حال ساخت…";try{const r=await fetch(API+"/api/webapp/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({init_data:tg?.initData||"",rows,cols,choices,prizes})});const d=await r.json();if(!r.ok)throw Error(d.detail||"ساخت بازی ناموفق بود");gameId=d.game_id;token=d.token;$("settings").style.display="none";$("game").style.display="block";$("invite").style.display="block";$("invite").onclick=share;render(d.game);connect();}catch(e){message(e.message)}finally{b.disabled=false;b.textContent="ساخت بازی و ارسال دعوت"}};
+function share(){if(tg?.switchInlineQuery){tg.switchInlineQuery("invite_"+gameId,["users"]);}else{message("برای ارسال دعوت، بازی را داخل تلگرام و از طریق وب‌اپ باز کن.");}}
+function render(g){$("score1").textContent=g.scores["1"]||0;$("score2").textContent=g.scores["2"]||0;$("name1").textContent=g.players["1"]||"بازیکن اول";$("name2").textContent=g.players["2"]||"در انتظار";
+if(g.status==="waiting")$("status").textContent="دعوت را برای دوستت بفرست؛ منتظر ورود بازیکن دوم هستیم.";else if(g.status==="finished")$("status").textContent="بازی تمام شد! امتیاز نهایی: "+g.scores["1"]+" - "+g.scores["2"];else $("status").textContent="نوبت "+(g.turn===1?"بازیکن اول":"بازیکن دوم")+" | انتخاب‌ها: "+(g.counts[String(g.turn)]||0)+"/"+g.max_choices;
+const board=$("board");board.style.gridTemplateColumns=`repeat(${g.cols},1fr)`;board.innerHTML="";g.board.forEach((v,i)=>{const b=document.createElement("button");b.className="cell";const opened=g.opened.includes(i);if(opened){b.textContent=v;b.classList.add(Number((g.opened_by||{})[String(i)]||1)===1?"p1":"p2");b.disabled=true}else{b.disabled=g.status!=="active";b.onclick=()=>choose(i)}board.appendChild(b)})}
+async function choose(cell){if(busy)return;busy=true;try{const r=await fetch(`${API}/api/games/${gameId}/choose`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,cell})});const d=await r.json();if(!r.ok)throw Error(d.detail||"انتخاب ناموفق");render(d)}catch(e){$("status").textContent=e.message}finally{busy=false}}
+function connect(){if(ws)return;try{ws=new WebSocket(API.replace(/^http/,"ws")+`/ws/${gameId}?token=${encodeURIComponent(token)}`);ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.game)render(d.game)};ws.onclose=()=>{ws=null;setTimeout(connect,3000)}}catch(e){}}
+async function loadExisting(){const p=new URLSearchParams(location.search),g=p.get("game"),t=p.get("token");if(!g||!t)return;gameId=g;token=t;$("settings").style.display="none";$("game").style.display="block";try{const r=await fetch(`${API}/api/games/${g}?token=${encodeURIComponent(t)}`),d=await r.json();if(!r.ok)throw Error(d.detail||"بازی پیدا نشد");render(d);connect()}catch(e){$("status").textContent=e.message}}
+loadExisting();
+</script></body></html>
