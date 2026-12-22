@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COIN HUNT</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#1b2130;--muted:#9ba7bb;--red:#ff555d;--blue:#4da3ff;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6fb;font-family:Tahoma,Arial,sans-serif;padding:16px}
+main{max-width:620px;margin:auto}.panel{background:var(--panel);border:1px solid #30394c;border-radius:16px;padding:14px;margin-bottom:14px}
+h1{text-align:center;margin:8px 0 16px;font-size:25px;letter-spacing:1px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#111722;border-radius:12px;padding:10px;text-align:center}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat b{font-size:20px}
+#board{display:grid;gap:7px}.cell{min-width:0;aspect-ratio:1;background:#30394c;border:1px solid #45516a;border-radius:10px;color:white;font-size:clamp(15px,4vw,22px);font-weight:bold;cursor:pointer}.cell:disabled{cursor:default;opacity:1}.cell.p1{background:#51272e;border-color:var(--red);color:#ff8a90}.cell.p2{background:#173b5e;border-color:var(--blue);color:#8bc5ff}.cell.prize{background:#55431d;color:var(--gold)}
+#status{text-align:center;color:var(--muted);line-height:1.8}.error{color:#ff8585}.success{color:#81e6ad}.legend{display:flex;justify-content:center;gap:18px;color:var(--muted);font-size:13px;margin-top:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px}.red{background:var(--red)}.blue{background:var(--blue)}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>COIN HUNT</h1>
+<section class="panel info">
+ <div class="stat"><small>بازیکن اول</small><b id="score1">0</b><small id="name1">—</small></div>
+ <div class="stat"><small>بازیکن دوم</small><b id="score2">0</b><small id="name2">در انتظار</small></div>
+</section>
+<section class="panel">
+ <div id="status">در حال اتصال به بازی…</div>
+ <div id="board" style="margin-top:14px"></div>
+ <div class="legend"><span><i class="dot red"></i>بازیکن اول</span><span><i class="dot blue"></i>بازیکن دوم</span></div>
+</section>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const gameId=params.get("game"), token=params.get("token");
+const API=localStorage.getItem("coin_hunt_api") || "https://YOUR-RENDER-SERVICE.onrender.com";
+let state=null, ws=null, busy=false;
+const $=id=>document.getElementById(id);
+function status(t,cls=""){ $("status").className=cls; $("status").textContent=t; }
+async function load(){
+ if(!gameId||!token){status("لینک بازی معتبر نیست. از دکمه ورود در ربات استفاده کن.","error");return;}
+ try{
+  const r=await fetch(`${API}/api/games/${encodeURIComponent(gameId)}?token=${encodeURIComponent(token)}`);
+  const d=await r.json(); if(!r.ok) throw new Error(d.detail||"خطا در دریافت بازی");
+  render(d); connect();
+ }catch(e){status("اتصال برقرار نشد: "+e.message+" — آدرس سرور را در فایل وب‌اپ تنظیم کن.","error");}
+}
+function render(g){
+ state=g;
+ $("score1").textContent=g.scores["1"]||0;$("score2").textContent=g.scores["2"]||0;
+ $("name1").textContent=g.players["1"]||"بازیکن اول";$("name2").textContent=g.players["2"]||"در انتظار";
+ const who=g.turn===1?"بازیکن اول":"بازیکن دوم";
+ if(g.status==="waiting")status("در انتظار پیوستن بازیکن دوم…");
+ else if(g.status==="finished")status("بازی تمام شد! امتیاز نهایی: "+g.scores["1"]+" - "+g.scores["2"],"success");
+ else if(g.status==="paused")status("بازی به دلیل بی‌فعالیتی متوقف شد.","error");
+ else status("نوبت "+who+" | انتخاب‌های شما: "+(g.counts[String(g.turn)]||0)+"/"+g.max_choices);
+ const board=$("board");board.style.gridTemplateColumns=`repeat(${g.cols},1fr)`;board.innerHTML="";
+ g.board.forEach((value,i)=>{
+  const b=document.createElement("button");b.className="cell";b.type="button";
+  const opened=g.opened.includes(i);
+  if(opened){const owner=Number((g.opened_by||{})[String(i)]||1);b.textContent=String(value);b.classList.add(owner===1?"p1":"p2");b.disabled=true;}
+  else{b.textContent="";b.disabled=g.status!=="active";b.addEventListener("click",()=>choose(i));}
+  board.appendChild(b);
+ });
+}
+async function choose(cell){
+ if(busy)return;busy=true;
+ try{
+  const r=await fetch(`${API}/api/games/${encodeURIComponent(gameId)}/choose`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,cell})});
+  const d=await r.json();if(!r.ok)throw new Error(d.detail||"انتخاب انجام نشد");render(d);
+ }catch(e){status(e.message,"error");}
+ finally{busy=false;}
+}
+function connect(){
+ if(ws)return;
+ const wsUrl=API.replace(/^http/,"ws")+`/ws/${encodeURIComponent(gameId)}?token=${encodeURIComponent(token)}`;
+ try{ws=new WebSocket(wsUrl);ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.game)render(m.game);};ws.onclose=()=>{ws=null;setTimeout(connect,3000);};ws.onerror=()=>{try{ws.close()}catch(_){}};}catch(_){}
+}
+load();
+</script>
+</body>
+</html>
